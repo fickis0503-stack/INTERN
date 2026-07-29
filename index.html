@@ -1,6 +1,3 @@
-
-
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -18,7 +15,6 @@
 </head>
 <body>
 <div id="root"><div id="__boot">불러오는 중…<div id="__bootmsg"></div></div></div>
-
 <script>
 // CDN 로딩/실행 중 에러를 화면에 표시 (콘솔 못 봐도 원인 확인 가능)
 window.__bootError = function(msg){
@@ -29,7 +25,6 @@ window.addEventListener("error", function(e){
   if(!window.__mounted){ window.__bootError((e.message||"오류") + "\n" + (e.filename||"")); }
 });
 </script>
-
 <!-- React 18 (production). 한 곳이 막힐 때를 대비해 onerror 폴백 포함 -->
 <script
   src="https://unpkg.com/react@18/umd/react.production.min.js"
@@ -37,7 +32,6 @@ window.addEventListener("error", function(e){
 <script
   src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
   onerror="window.__cdn2=1"></script>
-
 <script>
 (function(){
   if (window.__cdn1 || window.__cdn2 || typeof React === "undefined" || typeof ReactDOM === "undefined") {
@@ -53,13 +47,11 @@ const {
   useCallback,
   useRef
 } = React;
-
 // ── Supabase 연결 설정 ─────────────────────────────────────────
 const SUPABASE_URL = "https://ewgmtccwxonljitmsplh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_YJl0J6Hj4FjuTAmhm-tm1w_e7lelui-";
 const TABLE = "internlog";
 const K_SPACE = "log:space"; // 비밀 키(공간)는 이 기기에 기억
-
 // window.storage 폴리필 (localStorage 기반) — 일반 브라우저/GitHub Pages 호환
 if (typeof window !== "undefined" && !window.storage) {
   window.storage = {
@@ -77,14 +69,12 @@ if (typeof window !== "undefined" && !window.storage) {
     }
   };
 }
-
 // Supabase REST 호출 헬퍼
 const sbHeaders = () => ({
   "apikey": SUPABASE_KEY,
   "Authorization": `Bearer ${SUPABASE_KEY}`,
   "Content-Type": "application/json"
 });
-
 // 내 공간(row) 읽기: 없으면 null
 async function sbLoad(space) {
   const url = `${SUPABASE_URL}/rest/v1/${TABLE}?space=eq.${encodeURIComponent(space)}&select=data`;
@@ -95,7 +85,6 @@ async function sbLoad(space) {
   const rows = await res.json();
   return rows.length ? rows[0].data : null;
 }
-
 // 내 공간(row) 저장: upsert
 async function sbSave(space, data) {
   const url = `${SUPABASE_URL}/rest/v1/${TABLE}?on_conflict=space`;
@@ -113,7 +102,6 @@ async function sbSave(space, data) {
   });
   if (!res.ok) throw new Error("save failed: " + res.status);
 }
-
 // ── Helpers ────────────────────────────────────────────────────
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const todayStr = () => {
@@ -121,7 +109,6 @@ const todayStr = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
-
 // 리치텍스트(HTML)를 자소서용 일반 텍스트로 변환
 function htmlToPlain(s) {
   if (!s) return "";
@@ -140,7 +127,6 @@ function htmlToPlain(s) {
     .replace(/&#39;/gi, "'");
   return out.replace(/\n{3,}/g, "\n\n").trim();
 }
-
 // 고정 카테고리 (프로젝트와 동등 레벨, 단일 칸)
 const FIXED = [{
   id: "__news__",
@@ -166,7 +152,6 @@ const catName = (id, projects) => {
   const p = (projects || []).find(x => x.id === id);
   return p ? p.name : null;
 };
-
 // 폴더(중간 분류) 관련 상수/헬퍼
 const NO_FOLDER = "__nofolder__"; // 미분류 폴더의 고정 id
 const folderName = (catId, folderId, folders) => {
@@ -175,7 +160,6 @@ const folderName = (catId, folderId, folders) => {
   const f = list.find(x => x.id === folderId);
   return f ? f.name : "미분류";
 };
-
 // ── App ────────────────────────────────────────────────────────
 function InternLog() {
   const [loading, setLoading] = useState(true);
@@ -196,7 +180,6 @@ function InternLog() {
     setToast(m);
     setTimeout(() => setToast(""), 1800);
   }, []);
-
   // ── 데이터 적용 헬퍼 ─────────────────────────────────────────
   const applyData = useCallback(data => {
     const projList = Array.isArray(data?.projects) ? data.projects : [];
@@ -211,7 +194,6 @@ function InternLog() {
     setFiles(fileMap);
     setFolders(folderMap);
   }, []);
-
   // ── 공간 로드 ────────────────────────────────────────────────
   const loadSpace = useCallback(async key => {
     setLoading(true);
@@ -229,13 +211,11 @@ function InternLog() {
       setLoading(false);
     }
   }, [applyData]);
-
   // ── 최초 진입: 항상 비밀번호 입력 화면 (기기 기억 안 함) ──
   useEffect(() => {
     setNeedSpace(true);
     setLoading(false);
   }, []);
-
   // ── 전체 저장 (현재 메모리 상태를 Supabase에 통째로 upsert) ──
   const persistAll = useCallback(async next => {
     if (!space) return;
@@ -257,7 +237,6 @@ function InternLog() {
       setSyncing(false);
     }
   }, [space, projects, entries, todos, files, folders, showToast]);
-
   // ── Persist (상태 갱신 + 서버 저장) ──────────────────────────
   const saveProjects = useCallback(async next => {
     setProjects(next);
@@ -287,7 +266,6 @@ function InternLog() {
       todos: next
     });
   }, [persistAll]);
-
   // 프로젝트별 첨부 저장 (App이 통합 관리)
   const saveFiles = useCallback(async (pid, list) => {
     const next = {
@@ -299,7 +277,6 @@ function InternLog() {
       files: next
     });
   }, [files, persistAll]);
-
   // ── 폴더(중간 분류) 관리 ──────────────────────────────────────
   // 폴더 추가
   const addFolder = useCallback(async (catId, name) => {
@@ -316,7 +293,6 @@ function InternLog() {
       folders: next
     });
   }, [folders, persistAll]);
-
   // 폴더 이름 변경
   const renameFolder = useCallback(async (catId, folderId, name) => {
     const list = folders[catId] || [];
@@ -332,7 +308,24 @@ function InternLog() {
       folders: next
     });
   }, [folders, persistAll]);
-
+  // 폴더 삭제 (안의 기록은 미분류로 이동)
+  const deleteFolder = useCallback(async (catId, folderId) => {
+    const list = folders[catId] || [];
+    const nextFolders = {
+      ...folders,
+      [catId]: list.filter(f => f.id !== folderId)
+    };
+    const nextEntries = entries.map(e => e.projectId === catId && e.folderId === folderId ? {
+      ...e,
+      folderId: null
+    } : e);
+    setFolders(nextFolders);
+    setEntries(nextEntries);
+    await persistAll({
+      folders: nextFolders,
+      entries: nextEntries
+    });
+  }, [folders, entries, persistAll]);
   // ── Export ───────────────────────────────────────────────────
   const download = (content, type, ext) => {
     const blob = new Blob([content], {
@@ -457,7 +450,6 @@ function InternLog() {
   .sync::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--ink); }
   .back { background:none; border:none; color:var(--ink); font-size:13px; font-weight:700; cursor:pointer; padding:0; margin:18px 0 6px; letter-spacing:0.02em;}
   h2.sec { font-size:12px; text-transform:uppercase; letter-spacing:0.16em; color:var(--ink); margin:28px 0 14px; font-weight:800; border-bottom:1px solid var(--line); padding-bottom:8px;}
-
   /* Calendar (주간 뷰) */
   .calhead { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; gap:10px; flex-wrap:wrap; }
   .calhead .mo { font-size:17px; font-weight:800; letter-spacing:-0.01em; line-height:1.3;}
@@ -465,7 +457,6 @@ function InternLog() {
   .calhead button { background:none; border:1px solid var(--ink); width:34px; height:34px; border-radius:0; cursor:pointer; font-size:16px; font-weight:700;}
   .calhead button:hover { background:var(--ink); color:#fff; }
   .calhead .today { width:auto; padding:0 14px; font-size:12.5px; height:34px; }
-
   /* 주간 행: 날짜마다 넓은 한 줄 */
   .weekwrap { display:flex; flex-direction:column; border-top:2px solid var(--ink); }
   .daycard {
@@ -500,7 +491,6 @@ function InternLog() {
   .legend span { display:flex; align-items:center; gap:6px; }
   .legend .lbl { font-size:10px; font-weight:800; padding:1px 6px; border:1px solid var(--ink);}
   .legend .lbl.work { background:var(--ink); color:#fff;}
-
   /* Day panel */
   .daypanel { border:2px solid var(--ink); padding:16px; margin-top:14px; }
   .daypanel h3 { font-size:15px; font-weight:800; margin:0 0 12px; }
@@ -513,7 +503,6 @@ function InternLog() {
   .di.done .tt { text-decoration:line-through; color:var(--muted); }
   .quickadd { display:flex; gap:8px; margin-top:12px; }
   .quickadd input { flex:1; }
-
   /* Project cards */
   .pcards { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
   .pcard { background:var(--card); border:1px solid var(--ink); padding:15px; cursor:pointer; text-align:left; transition:background .12s; position:relative;}
@@ -534,7 +523,6 @@ function InternLog() {
   .pcard.personalcard { background:#fff; border:1.5px solid var(--ink); border-style:dotted; }
   .pcard.personalcard:hover { background:var(--soft); }
   .pcard.personalcard .pn { color:var(--ink); }
-
   /* Folder cards (중간 분류) */
   .fcards { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:9px; }
   .fcard { background:var(--card); border:1px solid var(--ink); padding:13px; cursor:pointer; text-align:left; transition:background .12s; position:relative;}
@@ -552,7 +540,6 @@ function InternLog() {
   .folderactions { display:flex; gap:6px; margin-left:auto; }
   .folderactions button { background:none; border:1px solid var(--line); font-size:11.5px; font-weight:600; padding:4px 9px; cursor:pointer; font-family:inherit; }
   .folderactions button:hover { background:var(--ink); color:#fff; border-color:var(--ink); }
-
   /* Entry list */
   .entry { background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ink); padding:13px 15px; margin-bottom:9px; cursor:pointer; transition:background .12s; }
   .entry:hover { background:var(--soft); }
@@ -561,7 +548,6 @@ function InternLog() {
   .entry .tag { background:var(--ink); color:#fff; padding:2px 8px; font-size:11px; font-weight:600; }
   .entry .duetag { border:1px solid var(--ink); color:var(--ink); padding:2px 8px; font-size:11px; font-weight:700;}
   .empty { text-align:center; color:var(--muted); padding:44px 0; font-size:14px; line-height:1.7;}
-
   /* Attachments */
   .attachbox { border:1px solid var(--line); padding:14px; }
   .hintsmall { font-size:11.5px; color:var(--muted); margin-left:10px; }
@@ -573,18 +559,17 @@ function InternLog() {
   .factions { display:flex; gap:6px; flex-shrink:0; }
   .factions button { background:none; border:1px solid var(--line); font-size:11.5px; font-weight:600; padding:3px 8px; cursor:pointer; font-family:inherit; }
   .factions button:hover { background:var(--ink); color:#fff; border-color:var(--ink); }
-
   /* Forms */
   label.f { display:block; font-size:12px; font-weight:800; color:var(--ink); margin:20px 0 7px; letter-spacing:0.03em; text-transform:uppercase;}
   label.f .hint { font-weight:500; color:var(--muted); margin-left:6px; text-transform:none; letter-spacing:0;}
   input.f, textarea.f, select.f { width:100%; border:1px solid var(--ink); border-radius:0; padding:13px 15px; font-size:16px; font-family:inherit; background:var(--card); color:var(--ink); resize:vertical; line-height:1.6;}
   input.f:focus, textarea.f:focus, select.f:focus { outline:2px solid var(--ink); outline-offset:-1px; }
   textarea.f { min-height:130px; line-height:1.65; }
-
   /* Rich text editor */
   .reditor-wrap { border:1px solid var(--ink); background:var(--card); }
   .reditor-wrap:focus-within { outline:2px solid var(--ink); outline-offset:-1px; }
   .rtoolbar {
+    position:sticky; top:62px; z-index:4;
     display:flex; flex-wrap:wrap; gap:3px; padding:7px 8px;
     border-bottom:1px solid var(--line); background:var(--soft); align-items:center;
   }
@@ -619,12 +604,10 @@ function InternLog() {
   .btn.danger { background:#fff; color:var(--ink); border-style:dashed; }
   .btn:disabled { opacity:.4; cursor:default; }
   .row { display:flex; gap:9px; flex-wrap:wrap; }
-
   .fab { position:fixed; bottom:22px; left:50%; transform:translateX(-50%); display:flex; gap:10px; z-index:10; }
   .fab .btn { box-shadow:0 3px 14px rgba(0,0,0,.18); }
   .toast { position:fixed; bottom:84px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 18px; font-size:13px; font-weight:600; z-index:20; }
   .starnote { font-size:12px; color:var(--muted); margin:8px 0 0; line-height:1.6;}
-
   /* Read mode */
   .rmeta { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin:6px 0 6px; }
   .rcat { background:var(--ink); color:#fff; padding:2px 9px; font-size:11.5px; font-weight:700; }
@@ -812,7 +795,6 @@ function InternLog() {
     className: "toast"
   }, toast));
 }
-
 // ── Calendar ───────────────────────────────────────────────────
 function Calendar({
   entries,
@@ -953,7 +935,6 @@ function Calendar({
     className: "lbl due"
   }, "마감"), " 마감 · 할 일")));
 }
-
 // ── Day panel ──────────────────────────────────────────────────
 function DayPanel({
   date,
@@ -1045,7 +1026,6 @@ function DayPanel({
     onClick: onClose
   }, "닫기")));
 }
-
 // ── Home ───────────────────────────────────────────────────────
 function HomeView({
   projects,
@@ -1255,7 +1235,6 @@ function HomeView({
     onClick: () => onNewEntry()
   }, "+ 새 기록")));
 }
-
 // ── Project ────────────────────────────────────────────────────
 function ProjectView({
   project,
@@ -1280,7 +1259,6 @@ function ProjectView({
   const [linkName, setLinkName] = useState("");
   const [busy, setBusy] = useState("");
   const pid = project?.id;
-
   // 폴더 화면 상태: null=폴더 목록, NO_FOLDER=미분류 안, 그 외=해당 폴더 안
   const [openFolder, setOpenFolder] = useState(null);
   const [addingFolder, setAddingFolder] = useState(false);
@@ -1388,7 +1366,6 @@ function ProjectView({
     }
   };
   const fmtSize = b => b >= 1024 * 1024 ? (b / 1024 / 1024).toFixed(1) + "MB" : Math.round(b / 1024) + "KB";
-
   // 폴더별 기록 수
   const countByFolder = useMemo(() => {
     const m = {};
@@ -1724,7 +1701,6 @@ function ProjectView({
     onClick: () => onNewEntry(openFolder && openFolder !== NO_FOLDER ? openFolder : null)
   }, "+ 새 기록")));
 }
-
 // ── Read (읽기 모드) ───────────────────────────────────────────
 function ReadView({
   entry,
@@ -1848,11 +1824,9 @@ function ReadView({
     onClick: onBack
   }, "목록으로")));
 }
-
 // ── Rich text editor (볼드/기울임/밑줄/제목/불릿/색상/형광펜) ──
 const RICH_COLORS = ["#0d0d0d", "#c0392b", "#2563eb", "#15803d", "#b45309"];
 const RICH_HILITES = ["#fff3a3", "#b9f6ca", "#bbdefb", "#ffcdd2"];
-
 // 기존 순수 텍스트(HTML 아님)를 안전한 HTML로 변환
 function looksLikeHtml(s) {
   return /<\/?(b|strong|i|em|u|h3|ul|ol|li|br|div|span|p)\b/i.test(s || "");
@@ -1984,7 +1958,6 @@ function RichEditor({
     onMouseUp: refreshActive
   }));
 }
-
 // ── Edit ───────────────────────────────────────────────────────
 function EditView({
   entry,
@@ -2232,7 +2205,6 @@ function EditView({
     onClick: onBack
   }, "취소")));
 }
-
 // ── 비밀번호 입력 화면 ────────────────────────────────────────
 const APP_PASSWORD = "joyce0510";
 const FIXED_SPACE = "space_xt8kl1oxgn8j7vyf";
